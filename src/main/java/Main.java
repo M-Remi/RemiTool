@@ -7,6 +7,9 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -47,77 +50,81 @@ static int a;
 
     }
     public static void main(String[] args) throws IOException {
-
         Main obj=new Main();
 
-        StringBuilder code= new StringBuilder();
-        String path;
+        String filePath;
 
         Scanner inputReader=new Scanner(System.in);
         System.out.println("Enter File Directory: ");
-        path=inputReader.nextLine();
+        filePath=inputReader.nextLine();
+
+        List<Path> javaFiles = new ArrayList<>();
+
+        Files.walk(Paths.get(filePath))
+                .filter(path -> Files.isRegularFile(path))
+                .filter(path -> path.toString().endsWith(".java"))
+                .forEach(javaFiles::add);
+
+        // Convert List to Array
+        Path[] javaArray = javaFiles.toArray(new Path[0]);
 
 
-        File codeFile=new File(path);
+        for (int i = 0; i < javaArray.length; i++) {
+            System.out.println(javaArray[i].toAbsolutePath() + "\n");
 
+            String fileDirectory=javaArray[i].toAbsolutePath().toString();
 
-        List<String> allLines = Files.readAllLines(codeFile.toPath());
+            File codeFile=new File(fileDirectory);
+            ParserConfiguration config = new ParserConfiguration()
+                    .setAttributeComments(false)
+                    .setStoreTokens(true); // Optional, but useful for full location info
 
-        Scanner scan=new Scanner(codeFile);
+            JavaParser parser = new JavaParser(config);
+            ParseResult<CompilationUnit> result = parser.parse(ParseStart.COMPILATION_UNIT, Providers.provider(new File(fileDirectory)));
+            CompilationUnit cu = result.getResult().orElseThrow();
 
-        while (scan.hasNext())
-        {
-            code.append(scan.nextLine());
-        }
+            //handles AST diagram
+            DotPrinter printer = new DotPrinter(true);
+            String dotGraph = printer.output(cu);
 
-        ParserConfiguration config = new ParserConfiguration()
-                .setAttributeComments(false)
-                .setStoreTokens(true); // Optional, but useful for full location info
-
-        JavaParser parser = new JavaParser(config);
-        ParseResult<CompilationUnit> result = parser.parse(ParseStart.COMPILATION_UNIT, Providers.provider(new File(path)));
-        CompilationUnit cu = result.getResult().orElseThrow();
-
-        //handles AST diagram
-        DotPrinter printer = new DotPrinter(true);
-        String dotGraph = printer.output(cu);
-
-        // Save to DOT file
-        try (FileWriter writer = new FileWriter("ast.dot")) {
-            writer.write(dotGraph);
-            System.out.println("Abstarct Syntax Tree Is Saved In Directory");
-        }
-
-
-        cu.findAll(MethodDeclaration.class).forEach(method -> {
-
-            //statistcs
-            Statistics sta=new Statistics(method);
-            NoOfMethods +=1;
-
-
-            if (method.getNameAsString().equals("main") && method.isStatic())
-            {
-               obj.SmellDirection(method);
+            // Save to DOT file
+            try (FileWriter writer = new FileWriter("ast.dot-" + codeFile.getName())) {
+                writer.write(dotGraph);
+                System.out.println("Abstarct Syntax Tree Is Saved In Directory");
             }
-            else
-            {
-                obj.SmellDirection(method);
+            cu.findAll(MethodDeclaration.class).forEach(method -> {
 
-            }
+                        //statistcs
+                        Statistics sta=new Statistics(method);
+                        NoOfMethods +=1;
+
+
+                        if (method.getNameAsString().equals("main") && method.isStatic())
+                        {
+                            obj.SmellDirection(method);
+                        }
+                        else
+                        {
+                            obj.SmellDirection(method);
+
+                        }
+
+                    }
+            );
+
+
+            FeatureEnvySmell envy=new FeatureEnvySmell(fileDirectory);
+            RefuseBequest RB=new RefuseBequest(fileDirectory);
+
+
+            Maintainability maintain=new Maintainability(NoOfMethods,LongMethodSmell.NoOfMethodWithLongSmell,LongParameterListSmell.NoOfMethodWithSmell,FeatureEnvySmell.FEMethods,RefuseBequest.RBScore);
 
         }
 
 
 
-      );
 
 
-        FeatureEnvySmell envy=new FeatureEnvySmell(path);
-        RefuseBequest RB=new RefuseBequest(path);
-
-
-        Maintainability maintain=new Maintainability(NoOfMethods,LongMethodSmell.NoOfMethodWithLongSmell,LongParameterListSmell.NoOfMethodWithSmell,FeatureEnvySmell.FEMethods,RefuseBequest.RBScore);
 
 
     }
