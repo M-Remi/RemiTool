@@ -40,10 +40,15 @@ static int a;
         }
     else
         {
-            LongMethodSmell smell2 = new LongMethodSmell(method, lineCount);
+            try{
+                LongMethodSmell smell2 = new LongMethodSmell(method, lineCount);
+            }
+            catch(Exception e)
+            {  System.out.println("Error at LongMethod constructor");
+            }
         }
 
-        // Feature Envy
+
 
 
 
@@ -113,11 +118,13 @@ static int a;
             );
 
 
-            FeatureEnvySmell envy=new FeatureEnvySmell(fileDirectory);
-            RefuseBequest RB=new RefuseBequest(fileDirectory);
+            FeatureEnvySmell envy=new FeatureEnvySmell(filePath,cu, fileDirectory);
+            RefuseBequest RB=new RefuseBequest(filePath);
 
 
-            Maintainability maintain=new Maintainability(NoOfMethods,LongMethodSmell.NoOfMethodWithLongSmell,LongParameterListSmell.NoOfMethodWithSmell,FeatureEnvySmell.FEMethods,RefuseBequest.RBScore);
+            Maintainability maintain=new Maintainability(NoOfMethods,LongMethodSmell.NoOfMethodWithLongSmell,LongParameterListSmell.NoOfMethodWithSmell,FeatureEnvySmell.FEMethods,RefuseBequest.totalRefuseBequest);
+
+
 
         }
 

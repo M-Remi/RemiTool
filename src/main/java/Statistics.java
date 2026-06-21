@@ -287,32 +287,32 @@ public class Statistics {
 
             }
         });
-        System.out.print(Restore + "\n Below are qualitative analysis of the method: "+ method.getName());
-
-        System.out.print( Restore + "\n No. of If statement: " + m.IfStmt);
-        System.out.print( Restore + "\n No. of Assert statement: " + m.AssertStmt);
-        System.out.print( Restore + "\n No. of Block statement: " + m.BlockStmt);
-        System.out.print( Restore + "\n No. of Break statement: " + m.BreakStmt);
-        System.out.print( Restore + "\n No. of Continue statement: " + m.ContinueStmt);
-        System.out.print( Restore + "\n No. of Do statement: " + m.DoStmt);
-        System.out.print( Restore + "\n No. of Explicit Constructor Invocation statement: " + m.ExplicitConstructorInvocationStmt);
-        System.out.print( Restore + "\n No. of Expression statement: " + m.ExpressionStmt);
-        System.out.print( Restore + "\n No. of For-Each statement: " + m.ForEachStmt);
-        System.out.print( Restore + "\n No. of For statement: " + m.ForStmt);
-        System.out.print( Restore + "\n No. of Label statement: " + m.LabeledStmt);
-        System.out.print( Restore + "\n No. of Local Class Declaration statement: " + m.LocalClassDeclarationStmt);
-        System.out.print( Restore + "\n No. of Return statement: " + m.ReturnStmt);
-
-        System.out.print( Restore + "\n No. of Switch statement: " + m.SwitchStmt);
-        System.out.print( Restore + "\n No. of Switch Expression statement: " + m.SwitchExprStmt);
-        System.out.print( Restore + "\n No. of Synchronized statement: " + m.SynchronizedStmt);
-        System.out.print( Restore + "\n No. of Throw statement: " + m.ThrowStmt);
-        System.out.print( Restore + "\n No. of Throw statement: " + m.EmptyStmt);
-
-        System.out.print( Restore + "\n No. of Try statement: " + m.TryStmt);
-        System.out.print( Restore + "\n No. of While statement: " + m.WhileStmt);
-        System.out.print( Restore + "\n No. of Yield statement: " + m.YieldStmt);
-        System.out.print( Restore + "\n No. of Unparsable statement: " + m.UnparsableStmt);
+//        System.out.print(Restore + "\n Below are qualitative analysis of the method: "+ method.getName());
+//
+//        System.out.print( Restore + "\n No. of If statement: " + m.IfStmt);
+//        System.out.print( Restore + "\n No. of Assert statement: " + m.AssertStmt);
+//        System.out.print( Restore + "\n No. of Block statement: " + m.BlockStmt);
+//        System.out.print( Restore + "\n No. of Break statement: " + m.BreakStmt);
+//        System.out.print( Restore + "\n No. of Continue statement: " + m.ContinueStmt);
+//        System.out.print( Restore + "\n No. of Do statement: " + m.DoStmt);
+//        System.out.print( Restore + "\n No. of Explicit Constructor Invocation statement: " + m.ExplicitConstructorInvocationStmt);
+//        System.out.print( Restore + "\n No. of Expression statement: " + m.ExpressionStmt);
+//        System.out.print( Restore + "\n No. of For-Each statement: " + m.ForEachStmt);
+//        System.out.print( Restore + "\n No. of For statement: " + m.ForStmt);
+//        System.out.print( Restore + "\n No. of Label statement: " + m.LabeledStmt);
+//        System.out.print( Restore + "\n No. of Local Class Declaration statement: " + m.LocalClassDeclarationStmt);
+//        System.out.print( Restore + "\n No. of Return statement: " + m.ReturnStmt);
+//
+//        System.out.print( Restore + "\n No. of Switch statement: " + m.SwitchStmt);
+//        System.out.print( Restore + "\n No. of Switch Expression statement: " + m.SwitchExprStmt);
+//        System.out.print( Restore + "\n No. of Synchronized statement: " + m.SynchronizedStmt);
+//        System.out.print( Restore + "\n No. of Throw statement: " + m.ThrowStmt);
+//        System.out.print( Restore + "\n No. of Throw statement: " + m.EmptyStmt);
+//
+//        System.out.print( Restore + "\n No. of Try statement: " + m.TryStmt);
+//        System.out.print( Restore + "\n No. of While statement: " + m.WhileStmt);
+//        System.out.print( Restore + "\n No. of Yield statement: " + m.YieldStmt);
+//        System.out.print( Restore + "\n No. of Unparsable statement: " + m.UnparsableStmt);
 
 
         System.out.print( Restore + "\n ..................................................................................................\n");

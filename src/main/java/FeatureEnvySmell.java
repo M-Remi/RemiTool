@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-
+import com.github.javaparser.ast.expr.NameExpr;
 public class FeatureEnvySmell {
 
 
@@ -31,23 +31,28 @@ static long ParameterUsage=0;
 static  long totalUsage=0;
 static int FEMethods=0;
 
-    public FeatureEnvySmell(String filePath) throws FileNotFoundException {
+  //prepares everything needed to calculate feature envy
+    public FeatureEnvySmell(String filePath, CompilationUnit cu, String fileDirectory) throws FileNotFoundException {
 
         File codeFile=new File(filePath);
 
 
+try {
+    // Setup symbol solver with source root and reflection
+    CombinedTypeSolver typeSolver = new CombinedTypeSolver();
+    typeSolver.add(new ReflectionTypeSolver());
+    typeSolver.add(new JavaParserTypeSolver(filePath)); //"C:\\code\\Ats\\src\\main\\java"));
 
-        // Setup symbol solver with source root and reflection
-        CombinedTypeSolver typeSolver = new CombinedTypeSolver();
-        typeSolver.add(new ReflectionTypeSolver());
-        typeSolver.add(new JavaParserTypeSolver("C:\\code\\Ats\\src\\main\\java"));
-
-        JavaSymbolSolver symbolSolver = new JavaSymbolSolver(typeSolver);
-        StaticJavaParser.getConfiguration().setSymbolResolver(symbolSolver);
-
+    JavaSymbolSolver symbolSolver = new JavaSymbolSolver(typeSolver);
+    StaticJavaParser.getConfiguration().setSymbolResolver(symbolSolver);
+}
+catch(Exception e)
+        {
+            System.out.println("Failed to resolve in FeatureEnvySmell ");
+        }
         // Parse Java source
-        CompilationUnit cu = StaticJavaParser.parse(codeFile);
-        fillObjectCreatedArray(cu);
+        CompilationUnit cu2 =StaticJavaParser.parse(new File(fileDirectory));
+        fillObjectCreatedArray(cu2);
 
 
     }
@@ -116,33 +121,35 @@ static int FEMethods=0;
 
     long totalVairableAndUsageInAMethod(CompilationUnit cu, MethodDeclaration method)
     {
-        AtomicLong total = new AtomicLong();
-        try {
+       return method.findAll(NameExpr.class).size();
 
-
-            AtomicLong totalVaiarableUsauge = new AtomicLong();
-
-            method.findAll(VariableDeclarator.class).forEach(expr -> {
-                if (expr.getInitializer().isPresent() && expr.getInitializer().get().isObjectCreationExpr()) {
-
-                    ObjectCreationExpr creationExpr = expr.getInitializer().get().asObjectCreationExpr();
-                    long i = objectUsageInMethod(method, expr.getNameAsString());
-                    //System.out.println(Restore + "\n Total usages of vairable '" + expr.getNameAsString() + "' belonging to method " + method.getNameAsString() + " is: " + i);
-
-                    totalVaiarableUsauge.addAndGet(i);
-                    total.set(totalVaiarableUsauge.get());
-                }
-            });
-
-        }
-
-        catch (Exception e)
-            {
-            System.out.println("Error in totalVairableAndUsageInAMethod '" +  e.getMessage());
-        }
-
-
-        return total.get();
+//       AtomicLong total = new AtomicLong();
+//        try {
+//
+//
+//            AtomicLong totalVaiarableUsauge = new AtomicLong();
+//
+//            method.findAll(VariableDeclarator.class).forEach(expr -> {
+//                if (expr.getInitializer().isPresent() && expr.getInitializer().get().isObjectCreationExpr()) {
+//
+//                    ObjectCreationExpr creationExpr = expr.getInitializer().get().asObjectCreationExpr();
+//                    long i = objectUsageInMethod(method, expr.getNameAsString());
+//                    //System.out.println(Restore + "\n Total usages of vairable '" + expr.getNameAsString() + "' belonging to method " + method.getNameAsString() + " is: " + i);
+//
+//                    totalVaiarableUsauge.addAndGet(i);
+//                    total.set(totalVaiarableUsauge.get());
+//                }
+//            });
+//
+//        }
+//
+//        catch (Exception e)
+//            {
+//            System.out.println("Error in totalVairableAndUsageInAMethod '" +  e.getMessage());
+//        }
+//
+//
+//        return total.get();
 
 
 
@@ -184,57 +191,38 @@ static int FEMethods=0;
 
 
     }
-
-
     public void fillObjectCreatedArray(CompilationUnit cu)
     {
-//        try {
-
-
-           //  List<ObjectCreationExpr> objectCreationss = method.findAll(ObjectCreationExpr.class);
-
-            List<ObjectCreationExpr> objectCreations = cu.findAll(ObjectCreationExpr.class);
-
-
+        try {
             AtomicReference<String> fqName = new AtomicReference<>("");
+            cu.findAll(MethodDeclaration.class).forEach(method -> {
+                FeatureEnvySmell.totalUsage = totalVairableAndUsageInAMethod(cu, method);
+                String methodName = method.getNameAsString();
+                method.getParameters().forEach(param -> {
 
+                    ResolvedType type = param.getType().resolve();
 
-            // get all objects created at global and local level
-
-        cu.findAll(MethodDeclaration.class).forEach(method -> {
-
-            FeatureEnvySmell.totalUsage = totalVairableAndUsageInAMethod(cu, method);
-            String methodName = method.getNameAsString();
-
-            method.getParameters().forEach(param -> {
-                ResolvedType type = param.getType().resolve();
-
-                if (!type.isReferenceType()) return;
-
-                String qName =
-                        type.asReferenceType().getQualifiedName();
-
-                // 🔒 FILTER OUT LIBRARIES
-                if (
-                        qName.startsWith("java.") ||
-                                qName.startsWith("javax.") ||
-                                qName.startsWith("jdk.") ||
-                                qName.startsWith("com.sun.") ||
-                                qName.startsWith("org.xml.") ||
-                                qName.startsWith("org.w3c.")
-                ) return;
-
-                long usage = objectUsageInMethod(method, param.getNameAsString());
-                FeatureEnvySmell.ParameterUsage+=usage;
-
-
+                    if (!type.isReferenceType()) return;
+                    String qName =
+                            type.asReferenceType().getQualifiedName();
+                    if (
+                            qName.startsWith("java.") ||
+                                    qName.startsWith("javax.") ||
+                                    qName.startsWith("jdk.") ||
+                                    qName.startsWith("com.sun.") ||
+                                    qName.startsWith("org.xml.") ||
+                                    qName.startsWith("org.w3c.")
+                    ) return;
+                    long usage = objectUsageInMethod(method, param.getNameAsString());
+                    FeatureEnvySmell.ParameterUsage += usage;
+                });
+                getFE(FeatureEnvySmell.ParameterUsage, FeatureEnvySmell.totalUsage, methodName);
             });
-            getFE(FeatureEnvySmell.ParameterUsage, FeatureEnvySmell.totalUsage, methodName);
-        });
+        }
 
-
-
-
+        catch (Exception e) {
+            System.out.println("Failed to resolve a class in fillObjectCreatedArray" );
+        }
 
 
     }
@@ -246,7 +234,12 @@ static int FEMethods=0;
 
         double ratio = (double) usage / totalUsage;
 
-        if (ratio > 0.5) {
+        if (totalUsage == 0) {
+           // System.out.println("Skipping method (no usage): " + methodName);
+            return;
+        }
+
+        if (ratio >= 0.5) {
             System.out.println("⚠ Feature Envy detected: Method: " + methodName );
             FeatureEnvySmell.FEMethods +=1;
 
