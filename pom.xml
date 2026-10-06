@@ -33,6 +33,11 @@
             <artifactId>javaparser-symbol-solver-core</artifactId>
             <version>3.25.10</version>
         </dependency>
+        <dependency>
+            <groupId>org.moditect</groupId>
+            <artifactId>moditect</artifactId>
+            <version>1.3.0.Final</version>
+        </dependency>
 
 
     </dependencies>

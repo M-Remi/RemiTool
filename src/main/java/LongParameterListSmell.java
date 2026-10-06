@@ -42,8 +42,8 @@ static int NoOfMethodWithSmell=0;
 
           //}
       //}
-        //if (nonPrimitive > noOfParameters/2)
-        //{
+        if (noOfParameters > 5)
+        {
             methods.add(method);
 
           // System.out.print( ANSI_RED  + "Details: " +  method.getName() + " Has More Non-Primitive Data Type Parameters");
@@ -56,7 +56,7 @@ static int NoOfMethodWithSmell=0;
 
 
 
-        //}
+        }
 
 
     }

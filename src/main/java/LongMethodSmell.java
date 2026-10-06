@@ -85,7 +85,8 @@ catch (Exception e)
 
         double dcf= CalculateDCF(method);
 
-        if (dcf <0.7 & CC>5 )
+       // this was my own alogrithm but no need long method is long method if (dcf <0.7 & CC>5 )
+        if (lenght >30)
         {
             System.out.print( ANSI_RED  + "\nThe method " +  method.getName() + " Has Long Method Code Smell ");
             System.out.print( ANSI_RED  + "\nDCF value: " + dcf);

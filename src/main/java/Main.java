@@ -1,5 +1,6 @@
 import com.github.javaparser.*;
 import com.github.javaparser.ast.CompilationUnit;
+import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.printer.DotPrinter;
 
@@ -16,6 +17,7 @@ import java.util.Scanner;
 
 public class Main {
     static int  NoOfMethods=0;
+    public static int TotalClasses = 0;
 int NoOfMethodWithLongMethodSmell=0;
 int NoOfMethodWithLongParaSmell=0;
     double FE,  RB;
@@ -72,6 +74,8 @@ static int a;
 
         // Convert List to Array
         Path[] javaArray = javaFiles.toArray(new Path[0]);
+        RefuseBequest RB=new RefuseBequest(filePath);
+
 
 
         for (int i = 0; i < javaArray.length; i++) {
@@ -88,6 +92,14 @@ static int a;
             ParseResult<CompilationUnit> result = parser.parse(ParseStart.COMPILATION_UNIT, Providers.provider(new File(fileDirectory)));
             CompilationUnit cu = result.getResult().orElseThrow();
 
+
+            // Count classes in this file
+            TotalClasses += cu.findAll(ClassOrInterfaceDeclaration.class)
+                    .stream()
+                    .filter(c -> !c.isInterface())
+                    .count();
+
+
             //handles AST diagram
             DotPrinter printer = new DotPrinter(true);
             String dotGraph = printer.output(cu);
@@ -102,7 +114,6 @@ static int a;
                         //statistcs
                         Statistics sta=new Statistics(method);
                         NoOfMethods +=1;
-
 
                         if (method.getNameAsString().equals("main") && method.isStatic())
                         {
@@ -119,15 +130,30 @@ static int a;
 
 
             FeatureEnvySmell envy=new FeatureEnvySmell(filePath,cu, fileDirectory);
-            RefuseBequest RB=new RefuseBequest(filePath);
 
-
-            Maintainability maintain=new Maintainability(NoOfMethods,LongMethodSmell.NoOfMethodWithLongSmell,LongParameterListSmell.NoOfMethodWithSmell,FeatureEnvySmell.FEMethods,RefuseBequest.totalRefuseBequest);
 
 
 
         }
 
+
+        System.out.println("Total Classes = " + TotalClasses);
+        System.out.println("Total Methods = " + NoOfMethods);
+
+        System.out.println("Long Method Count = "
+                + LongMethodSmell.NoOfMethodWithLongSmell);
+
+        System.out.println("Long Parameter Count = "
+                + LongParameterListSmell.NoOfMethodWithSmell);
+
+        System.out.println("Feature Envy Count = "
+                + FeatureEnvySmell.FEMethods);
+
+        System.out.println("Refused Bequest Count = "
+                + RefuseBequest.totalRefuseBequest);
+
+
+        Maintainability maintain=new Maintainability(NoOfMethods,LongMethodSmell.NoOfMethodWithLongSmell,LongParameterListSmell.NoOfMethodWithSmell,FeatureEnvySmell.FEMethods,RefuseBequest.totalRefuseBequest,TotalClasses);
 
 
 
