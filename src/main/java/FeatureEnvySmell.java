@@ -2,9 +2,7 @@ import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
-import com.github.javaparser.ast.expr.Expression;
-import com.github.javaparser.ast.expr.MethodCallExpr;
-import com.github.javaparser.ast.expr.ObjectCreationExpr;
+import com.github.javaparser.ast.expr.*;
 import com.github.javaparser.resolution.types.ResolvedType;
 import com.github.javaparser.symbolsolver.JavaSymbolSolver;
 import com.github.javaparser.symbolsolver.resolution.typesolvers.CombinedTypeSolver;
@@ -20,7 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-import com.github.javaparser.ast.expr.NameExpr;
+
 public class FeatureEnvySmell {
 
 
@@ -37,7 +35,7 @@ static int FEMethods=0;
         File codeFile=new File(filePath);
 
 
-try {
+//try {
     // Setup symbol solver with source root and reflection
     CombinedTypeSolver typeSolver = new CombinedTypeSolver();
     typeSolver.add(new ReflectionTypeSolver());
@@ -45,14 +43,12 @@ try {
 
     JavaSymbolSolver symbolSolver = new JavaSymbolSolver(typeSolver);
     StaticJavaParser.getConfiguration().setSymbolResolver(symbolSolver);
-}
-catch(Exception e)
-        {
-            System.out.println("Failed to resolve in FeatureEnvySmell ");
-        }
-        // Parse Java source
-        CompilationUnit cu2 =StaticJavaParser.parse(new File(fileDirectory));
-        fillObjectCreatedArray(cu2);
+//}
+//catch(Exception e)
+  //      {
+    //        System.out.println("Failed to resolve in FeatureEnvySmell ");
+      //  }
+        fillObjectCreatedArray(cu);
 
 
     }
@@ -83,16 +79,29 @@ catch(Exception e)
 
         return false;
     }
-    public long objectUsageInMethod(MethodDeclaration method, String variableName) {
-        long calls = 0;
+    public long objectUsageInMethod(MethodDeclaration method, String variableName)
+    {
+// Count method calls on the foreign object
+        long methodCalls =
+                method.findAll(MethodCallExpr.class).stream()
+                        .filter(mc ->
+                                isCallOnVariable(mc, variableName))
+                        .count();
 
-            long methodCalls =  method.findAll(MethodCallExpr.class).stream()
-                    .filter(mc -> isCallOnVariable(mc, variableName))
-                    .count();
+// Count field accesses on the foreign object
+        long fieldAccesses =
+                method.findAll(FieldAccessExpr.class).stream()
+                        .filter(field -> {
+                            Expression scope = field.getScope();
 
-            calls = methodCalls;
+                            return scope.isNameExpr()
+                                    && scope.asNameExpr()
+                                    .getNameAsString()
+                                    .equals(variableName);
+                        })
+                        .count();
 
-        return calls;
+        return methodCalls + fieldAccesses;
     }
     public long objectUseage (CompilationUnit cu, String vairableName)
     {
@@ -193,38 +202,58 @@ catch(Exception e)
     }
     public void fillObjectCreatedArray(CompilationUnit cu)
     {
-        try {
-            AtomicReference<String> fqName = new AtomicReference<>("");
-            cu.findAll(MethodDeclaration.class).forEach(method -> {
-                FeatureEnvySmell.totalUsage = totalVairableAndUsageInAMethod(cu, method);
-                String methodName = method.getNameAsString();
-                method.getParameters().forEach(param -> {
+        cu.findAll(MethodDeclaration.class).forEach(method -> {
 
-                    ResolvedType type = param.getType().resolve();
+            System.out.println("\nCHECKING METHOD: "
+                    + method.getNameAsString());
 
-                    if (!type.isReferenceType()) return;
-                    String qName =
-                            type.asReferenceType().getQualifiedName();
-                    if (
-                            qName.startsWith("java.") ||
-                                    qName.startsWith("javax.") ||
-                                    qName.startsWith("jdk.") ||
-                                    qName.startsWith("com.sun.") ||
-                                    qName.startsWith("org.xml.") ||
-                                    qName.startsWith("org.w3c.")
-                    ) return;
-                    long usage = objectUsageInMethod(method, param.getNameAsString());
-                    FeatureEnvySmell.ParameterUsage += usage;
-                });
-                getFE(FeatureEnvySmell.ParameterUsage, FeatureEnvySmell.totalUsage, methodName);
+            FeatureEnvySmell.ParameterUsage = 0;
+
+            long totalUsage =
+                    totalVairableAndUsageInAMethod(cu, method);
+
+            System.out.println("Parameters = "
+                    + method.getParameters().size());
+
+            method.getParameters().forEach(param -> {
+
+                String parameterName =
+                        param.getNameAsString();
+
+                System.out.println(
+                        "Checking parameter: "
+                                + parameterName
+                );
+
+                long usage =
+                        objectUsageInMethod(
+                                method,
+                                parameterName
+                        );
+
+                System.out.println(
+                        "Foreign usage = " + usage
+                );
+
+                FeatureEnvySmell.ParameterUsage += usage;
             });
-        }
 
-        catch (Exception e) {
-            System.out.println("Failed to resolve a class in fillObjectCreatedArray" );
-        }
+            System.out.println(
+                    "ParameterUsage = "
+                            + FeatureEnvySmell.ParameterUsage
+            );
 
+            System.out.println(
+                    "TotalUsage = "
+                            + totalUsage
+            );
 
+            getFE(
+                    FeatureEnvySmell.ParameterUsage,
+                    totalUsage,
+                    method.getNameAsString()
+            );
+        });
     }
 
     public void getFE(long usage,long totalUsage, String methodName)
