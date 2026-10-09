@@ -16,32 +16,7 @@ static int NoOfMethodWithSmell=0;
 
     public  LongParameterListSmell (MethodDeclaration method, Long noOfParameters)
     {
-          //System.out.println( Restore + "Method Name: " + method.getName() + " ");
-          //System.out.print("\nReturn Type " + method.getType() + " ");
-          //System.out.println("\nParameters " + method.getParameters() + "\n ");
-          //System.out.print( ANSI_RED  + "The method " +  method.getName() + " Has Long Parameter List Code Smell ");
 
-
-
-        //int primitive=0;
-        //int nonPrimitive=0;
-
-        //for (Parameter parameter: method.getParameters())
-      //{
-          //System.out.print("\n " + parameter.toString());
-         //System.out.print("\n " + parameter.getType().toString());
-        //  if ( parameter.getType().isPrimitiveType())
-          //{
-            //primitive +=1;
-
-          //}
-          //else
-          //{
-            //  nonPrimitive +=1;
-
-
-          //}
-      //}
         if (noOfParameters > 5)
         {
             methods.add(method);
