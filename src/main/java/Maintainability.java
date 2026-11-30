@@ -147,8 +147,8 @@ public class Maintainability
 
         System.out.println("Total Classes = " +TotalClasses );
 
-
-        System.out.println("Maintainability Ratio: " +maintainability);
+        System.out.println("MAINTAINABILITY="+ maintainability);
+      //  System.out.println("Maintainability Ratio: " +maintainability);
 
 
     }

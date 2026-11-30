@@ -24,7 +24,6 @@ int NoOfMethodWithLongParaSmell=0;
 static int a;
     public void SmellDirection(MethodDeclaration method)
     {
-
         //long paramter
         Long a = method.getParameters().stream().count();
         if (a >= 5)
@@ -49,21 +48,25 @@ static int a;
             {  System.out.println("Error at LongMethod constructor");
             }
         }
-
-
-
-
-
-
     }
     public static void main(String[] args) throws IOException {
         Main obj=new Main();
 
-        String filePath;
+       // String filePath;
+        //Scanner inputReader=new Scanner(System.in);
+        //System.out.println("Enter File Directory: ");
+        //filePath=inputReader.nextLine();
 
-        Scanner inputReader=new Scanner(System.in);
-        System.out.println("Enter File Directory: ");
-        filePath=inputReader.nextLine();
+        if(args.length == 0)
+        {
+            System.out.println(
+                    "Usage: java Main <repository_path>"
+            );
+            return;
+        }
+
+        String filePath = args[0];
+
 
         List<Path> javaFiles = new ArrayList<>();
 
@@ -105,10 +108,10 @@ static int a;
             String dotGraph = printer.output(cu);
 
             // Save to DOT file
-            try (FileWriter writer = new FileWriter("ast.dot-" + codeFile.getName())) {
-                writer.write(dotGraph);
-                System.out.println("Abstarct Syntax Tree Is Saved In Directory");
-            }
+            //try (FileWriter writer = new FileWriter("ast.dot-" + codeFile.getName())) {
+              //  writer.write(dotGraph);
+               // System.out.println("Abstarct Syntax Tree Is Saved In Directory");
+            //}
             cu.findAll(MethodDeclaration.class).forEach(method -> {
 
                         //statistcs
@@ -140,17 +143,16 @@ static int a;
         System.out.println("Total Classes = " + TotalClasses);
         System.out.println("Total Methods = " + NoOfMethods);
 
-        System.out.println("Long Method Count = "
-                + LongMethodSmell.NoOfMethodWithLongSmell);
+        //System.out.println("Long Method Count = "+ LongMethodSmell.NoOfMethodWithLongSmell);
+        //System.out.println("Long Parameter Count = " + LongParameterListSmell.NoOfMethodWithSmell);
+//        System.out.println("Feature Envy Count = " + FeatureEnvySmell.FEMethods);
+        //System.out.println("Refused Bequest Count = " + RefuseBequest.totalRefuseBequest);
 
-        System.out.println("Long Parameter Count = "
-                + LongParameterListSmell.NoOfMethodWithSmell);
+        System.out.println("LONG_METHOD=" + LongMethodSmell.NoOfMethodWithLongSmell);
+        System.out.println("LONG_PARAMETER="+ LongParameterListSmell.NoOfMethodWithSmell);
+        System.out.println("FEATURE_ENVY=" + FeatureEnvySmell.FEMethods);
+        System.out.println("REFUSED_BEQUEST="+ RefuseBequest.totalRefuseBequest);
 
-        System.out.println("Feature Envy Count = "
-                + FeatureEnvySmell.FEMethods);
-
-        System.out.println("Refused Bequest Count = "
-                + RefuseBequest.totalRefuseBequest);
 
 
         Maintainability maintain=new Maintainability(NoOfMethods,LongMethodSmell.NoOfMethodWithLongSmell,LongParameterListSmell.NoOfMethodWithSmell,FeatureEnvySmell.FEMethods,RefuseBequest.totalRefuseBequest,TotalClasses);
